@@ -1,0 +1,43 @@
+# Inputs, checkpoints and local outputs
+/weights/
+/data/
+/runs/
+/.local/
+/.archify/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.parquet
+*.gz
+*.zip
+*.jsonl
+!examples/*.jsonl
+!results/records/*.jsonl
+*.partial
+*.log
+
+# Credentials and machine-specific settings
+.env*
+*.pem
+*.key
+*.p12
+.DS_Store
+.idea/
+.vscode/
+
+# Python and native builds
+.venv*/
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.dylib
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+htmlcov/

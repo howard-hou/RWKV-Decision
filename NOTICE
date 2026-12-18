@@ -1,0 +1,13 @@
+RWKV-Decision
+Copyright 2026 RWKV-Decision contributors
+
+The RWKV-7 equations in rwkv_decision/backbone.py and the CUDA recurrence
+in rwkv_decision/cuda/rwkv7_clampw.cu are adapted from BlinkDL/RWKV-LM:
+https://github.com/BlinkDL/RWKV-LM/tree/2eebb381a6160837ac45896c60d6963ef3cda929/RWKV-v7/train_temp
+Apache License, Version 2.0. The PyTorch implementation uses a frozen
+backbone, reusable document states and suffix-only low-rank updates.
+The modified CUDA kernel uses local symbol names, BF16 inputs and the
+caller's CUDA stream.
+
+The BlinkDL/rwkv7-g1 backbone and third-party datasets are not bundled.
+Their respective licenses and usage terms apply independently.

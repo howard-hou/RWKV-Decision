@@ -1,0 +1,4 @@
+{"step":1,"channel":"choice","rows":[{"state":"The door is red.","question":{"type":"choice","instructions":"Door color?","criteria":{"A":"Red","B":"Blue"},"target":"A"}}]}
+{"step":2,"channel":"noul","rows":[{"state":"Ten seats remain.","question":{"type":"noul","instructions":"Is it sold out?","target_distribution":{"false":0.98,"true":0.02}}}]}
+{"step":3,"channel":"score","rows":[{"state":"Clouds cover half the sky.","question":{"type":"score","instructions":"Rate cloud cover.","criteria":["Clear","Partial","Overcast"],"target":1.25}}]}
+{"step":4,"channel":"rank","rows":[{"src":"demo","q":"Where does the train stop?","titles":["Route","Route","Fare"],"docs":["It stops in Lyon.","It stops in Dijon.","Tickets cost ten euros."],"y":[1,1,0]}]}

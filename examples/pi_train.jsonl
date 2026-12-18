@@ -1,0 +1,2 @@
+{"state":"The lamp is off.","question":{"type":"choice","instructions":"Lamp state?","criteria":{"o0":"Off","o1":"On"},"target":"o0"}}
+{"state":"The tea is still quite warm.","question":{"type":"choice","instructions":"Temperature?","criteria":{"A":"Cold","B":"Warm","C":"Hot"},"target_distribution":{"B":0.9,"C":0.1}}}

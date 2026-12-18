@@ -1,0 +1,5 @@
+include NOTICE
+include rwkv_decision/training/README.md
+recursive-include examples *.jsonl
+recursive-include results *.md *.svg *.jsonl
+recursive-include tests *.py

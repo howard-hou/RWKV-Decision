@@ -1,0 +1,1 @@
+{"state":"The shop is closed on Wednesdays.","question":{"type":"choice","instructions":"Is it open on Wednesday?","criteria":{"A":"Yes","B":"No"},"target":"B"}}

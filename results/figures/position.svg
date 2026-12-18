@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">The selected key changes, the destination does not</title>
+  <desc id="desc">Kyoto is selected at A, C, then B with probability 99.87%. Across the held-out fixed-ID test, zero of 320 questions changed their selected content in 1,371 presentations.</desc>
+  <rect width="960" height="320" rx="14" fill="#f1f5f2"/>
+  <path d="M603 30V290" stroke="#c4d2cd"/>
+  <g font-family="Avenir Next, Verdana, sans-serif" fill="#142f37">
+    <g font-size="14" font-weight="600" letter-spacing="2" fill="#45635f">
+      <text x="30" y="39">SHIPMENT EXAMPLE</text>
+      <text x="637" y="39">FIXED-ID TEST</text>
+    </g>
+    <text x="30" y="76" font-size="23" font-weight="600">Which city was the final destination?</text>
+    <g text-anchor="middle" font-size="16" font-weight="600" fill="#45635f">
+      <text x="176" y="111">A</text>
+      <text x="332" y="111">B</text>
+      <text x="488" y="111">C</text>
+    </g>
+    <g font-size="15" fill="#45635f">
+      <text x="30" y="151">Input</text>
+      <text x="30" y="199">Shift 1</text>
+      <text x="30" y="247">Shift 2</text>
+    </g>
+    <g fill="#dfe8e3">
+      <rect x="103" y="124" width="458" height="41" rx="6"/>
+      <rect x="103" y="172" width="458" height="41" rx="6"/>
+      <rect x="103" y="220" width="458" height="41" rx="6"/>
+    </g>
+    <g stroke="#f1f5f2" stroke-width="10"><path d="M254 121V264M410 121V264"/></g>
+    <g fill="#086955">
+      <rect x="103" y="124" width="146" height="41" rx="6"/>
+      <rect x="415" y="172" width="146" height="41" rx="6"/>
+      <rect x="259" y="220" width="146" height="41" rx="6"/>
+    </g>
+    <g text-anchor="middle" font-size="19">
+      <g fill="white" font-weight="600">
+        <text x="176" y="151">Kyoto</text>
+        <text x="488" y="199">Kyoto</text>
+        <text x="332" y="247">Kyoto</text>
+      </g>
+      <text x="332" y="151">Lisbon</text><text x="488" y="151">Paris</text>
+      <text x="176" y="199">Lisbon</text><text x="332" y="199">Paris</text>
+      <text x="176" y="247">Paris</text><text x="488" y="247">Lisbon</text>
+    </g>
+    <text x="30" y="295" font-size="17" fill="#086955" font-weight="600">P(Kyoto) = 99.87% in all three positions</text>
+    <text x="633" y="122" font-size="74" font-weight="700" fill="#086955">0<tspan dx="9" font-size="43" fill="#45635f" font-weight="400">/ 320</tspan></text>
+    <g font-size="20" font-weight="600">
+      <text x="637" y="159">questions changed</text>
+      <text x="637" y="184">their selected answer.</text>
+    </g>
+    <path d="M637 212H927" stroke="#c4d2cd"/>
+    <g font-size="17" fill="#45635f">
+      <text x="637" y="246">1,371 presentations</text>
+      <text x="637" y="274">0 probability changes</text>
+    </g>
+  </g>
+</svg>
