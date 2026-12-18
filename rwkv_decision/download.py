@@ -1,4 +1,4 @@
-"""Fetch the pinned G1l backbone and PI-64k adapter, verifying both before use."""
+"""Download and verify the public RWKV-7 G1l backbone, not the decision adapter."""
 
 import argparse
 import shutil
@@ -6,10 +6,9 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 
-from .files import ADAPTER, BACKBONE, INITIALIZER, SHA256, sha256
+from .files import BACKBONE, SHA256, sha256
 
 HUB = "https://huggingface.co/BlinkDL/rwkv7-g1/resolve/c4a3198d18e5238a66e37974ffd828cfa18a9c62"
-RELEASE = "https://github.com/howard-hou/RWKV-Decision/releases/download/v1.0.0"
 
 
 def fetch(url: str, dest: Path, digest: str) -> None:
@@ -36,15 +35,10 @@ def fetch(url: str, dest: Path, digest: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--training", action="store_true", help="Also fetch the DS08 initializer")
     parser.add_argument("--out", type=Path, default=BACKBONE.parent)
     args = parser.parse_args()
-    files = [ADAPTER, BACKBONE]
-    if args.training:
-        files.append(INITIALIZER)
-    for asset in files:
-        base = HUB if asset == BACKBONE else RELEASE
-        fetch(f"{base}/{asset.name}", args.out / asset.name, SHA256[asset])
+    fetch(f"{HUB}/{BACKBONE.name}", args.out / BACKBONE.name, SHA256[BACKBONE])
+    print("Backbone ready. Supply a local PI adapter or train one as shown in the README.")
 
 
 if __name__ == "__main__":

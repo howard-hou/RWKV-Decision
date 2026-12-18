@@ -45,7 +45,7 @@ class DecisionModel:
         *,
         device: str = "auto",
     ) -> "DecisionModel":
-        """Load local files. Run `python -m rwkv_decision.download` to fetch them first."""
+        """Load a local backbone and fitted PI adapter. No files are downloaded here."""
         device = select_device(device)
         weights = Adapter.load(Path(adapter), with_pi=True).to(device)
         return cls(RWKV7.load(Path(backbone), device), weights, tokenizer())

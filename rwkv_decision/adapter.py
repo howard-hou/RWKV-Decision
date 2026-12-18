@@ -44,9 +44,14 @@ class Adapter(nn.Module):
 
     @classmethod
     def load(cls, path: Path, *, with_pi: bool) -> "Adapter":
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"No local adapter at {path}. Supply a SafeTensors file or train one "
+                "with the README quick start. The downloader only fetches the backbone."
+            )
         tensors = load_file(str(path))
         if not with_pi:
-            # Refit from the published adapter without leaking the fitted PI solution.
+            # Refit from a local adapter without leaking the fitted PI solution.
             tensors.pop("slot_head.weight", None)
         if any(t.dtype != torch.float32 or not t.isfinite().all() for t in tensors.values()):
             raise ValueError("Expected finite FP32 adapter weights")

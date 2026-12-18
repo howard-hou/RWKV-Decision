@@ -4,27 +4,29 @@ The training interface takes normalized examples, not source-specific dataset lo
 There are two optimizations. **DS08** learns one shared decision function. **PI** fits
 one additional vector for indexed choices, with every DS08 parameter frozen.
 
-Install the [package](../../README.md#install) and run `python -m rwkv_decision.download --training`
+Install the [package](../../README.md#install) and run `python -m rwkv_decision.download`
 from the repository root. Use the CPU for the [four-batch smoke run](../../README.md#train-and-fine-tune).
 Full DS08 training needs a BF16 CUDA GPU and the `cuda` extra. MPS supports inference
 and PI feature extraction, not DS08 backpropagation.
 
 ## 1. Train the shared adapter
 
-`ds08-init.safetensors` provides the exact input tensors for training: the initialized
-attention adapter, task embedding, normalizer, scalar readout and zero-output FFN
-updates. It is not an inference checkpoint. Use `--init` to start a new optimization
-from another DS08 adapter. If a PI head is present it is discarded, since changing
-the shared features invalidates that head.
+By default, DS08 initializes a fresh adapter with seed 17, zero-output LoRA updates
+and identity feature normalization. Only the frozen backbone is downloaded separately.
+To fine-tune an existing adapter, pass `--init path/to/adapter.safetensors`. Any PI head
+is discarded, since changing the shared features invalidates that head.
 
 ```bash
 python -m rwkv_decision.training.ds08 \
-  --data data/batches.jsonl.gz --out runs/ds08 --device cuda --reference
+  --data data/batches.jsonl.gz --out runs/ds08 --device cuda
 ```
 
-`--reference` validates the original compressed training shard, backbone and initializer
-by SHA-256. For your own data, **omit** `--reference` and use the final prompt templates
-throughout. Set `--micro-budget 1536` if memory is limited. `--max-steps N` stops at
+For the exact schedule, add `--reference`. This requires the original compressed
+training shard and `weights/ds08-init.safetensors`, which are **not public**. It verifies
+the shard, initializer and backbone by SHA-256. It never substitutes random weights.
+For your own data, omit `--reference` to use the final prompt templates throughout.
+
+Set `--micro-budget 1536` if memory is limited. `--max-steps N` stops at
 absolute step N. To resume, repeat the same command with `--resume` and a higher limit
 or no limit. Do not use a different shard, initializer or microbatch budget on resume.
 The trainer writes `resume.pt` for the optimizer and `adapter.safetensors` for PI fitting.
@@ -86,9 +88,10 @@ python -m rwkv_decision.training.pi \
   --out runs/ds08/pi.safetensors
 ```
 
-To **only refit the PI head**, omit `--base`. The default uses the released adapter,
-removes its existing PI tensor and starts from the original shared readout. The output
-is a complete adapter that loads directly with `DecisionModel.from_pretrained`.
+To **only refit the PI head**, pass an existing adapter as `--base`. The fitter
+removes any previous PI tensor and starts from the shared readout. Omitting `--base`
+requires the local reference PI-64k file. The output is a complete adapter that loads
+directly with `DecisionModel.from_pretrained(adapter="runs/ds08/pi.safetensors")`.
 
 Each line is a single `{"state": ..., "question": ...}` Choice example. Use distinct
 descriptions and presentation IDs. If present, `split` must be `train` or `validation`

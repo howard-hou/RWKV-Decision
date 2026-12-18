@@ -150,9 +150,10 @@ def optimizer(adapter: Adapter) -> torch.optim.AdamW:
 
 
 def train(args: argparse.Namespace) -> None:
+    init_path = args.init or (INITIALIZER if args.reference else None)
     signature = {
         "data": sha256(args.data),
-        "init": sha256(args.init),
+        "init": sha256(init_path) if init_path is not None else None,
         "backbone": sha256(args.backbone),
         "reference": args.reference,
         "budget": args.micro_budget,
@@ -170,7 +171,8 @@ def train(args: argparse.Namespace) -> None:
         raise FileExistsError("Choose a new --out directory or pass --resume")
     torch.manual_seed(17)
     torch.set_num_threads(4)
-    adapter = Adapter.load(args.init, with_pi=False).to(args.device).train()
+    adapter = Adapter.load(init_path, with_pi=False) if init_path else Adapter(with_pi=False)
+    adapter.to(args.device).train()
     opt = optimizer(adapter)
     last = 0
     if args.resume:
@@ -237,7 +239,11 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--backbone", type=Path, default=BACKBONE)
-    parser.add_argument("--init", type=Path, default=INITIALIZER)
+    parser.add_argument(
+        "--init",
+        type=Path,
+        help="Local adapter to fine-tune (default: fresh weights outside --reference)",
+    )
     parser.add_argument("--resume", action="store_true", help="Continue from --out/resume.pt")
     parser.add_argument("--max-steps", type=int, help="Stop at this absolute step")
     mode = parser.add_mutually_exclusive_group()

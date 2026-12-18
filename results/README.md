@@ -62,7 +62,7 @@ PyTorch 2.8.0 MPS, BF16 projections, FP32 recurrence.
 PI changed the original-order Lite total by **-1 question**. The paired 95% interval
 for the accuracy difference was -0.353 to +0.296 percentage points (10,000 paired
 group draws, seed 17). This comparison does not establish an accuracy gain or strict
-equivalence. The release contains only PI-64k observations; the control is included
+equivalence. The repository contains only PI-64k observations; the control is included
 here for interpretation, not as a second model.
 
 ## Lite
@@ -108,6 +108,11 @@ must have at least one labeled Choice question and the same K across its Choice
 questions. The slots probe also requires distinct descriptions under presentation
 keys. See [decisions](../examples/decisions.jsonl) and [retrieval](../examples/retrieval.jsonl).
 
+These commands require the local reference adapter and input files. For another
+fitted adapter, add `--adapter path/to/pi.safetensors`. Neither the reference adapter
+nor the mixed-source prompts are public. [Run a demo](../README.md#train-and-fine-tune)
+using only the public backbone and examples.
+
 ```bash
 python -m rwkv_decision.evaluation lite --data data/unified_text_lite_v1.jsonl
 python -m rwkv_decision.evaluation slots --data data/slots.jsonl
@@ -123,7 +128,7 @@ python -m rwkv_decision.evaluation order --data data/slots.jsonl
 
 ## Offline audit
 
-`python -m rwkv_decision.evaluation replay` recomputes the release scores without
+`python -m rwkv_decision.evaluation replay` recomputes the reported scores without
 weights or raw examples. Lite records use integer group and class codes, the predicted
 class and confidence, plus the positive probability or rounded expectation where
 applicable. The position records store the reference index, aligned picks and every

@@ -9,6 +9,10 @@ For multiple choice, **PI** means position-invariant: presentation keys such as 
 `B` stay outside the scoring prompt. Move the winning answer to another key and the
 model can return the new key without changing its opinion about the answer.
 
+**Availability:** The code, scoring records and examples are public. The PI-64k
+adapter and DS08 initializer are not published. You can [recompute the leaderboard](#reproduce-the-evaluations)
+without weights or [train a demo adapter](#train-and-fine-tune) using the public backbone.
+
 ![Kyoto moves from A to C to B with 99.87% probability. No answer flips in 320 held-out questions.](results/figures/position.svg)
 
 ## Final results
@@ -53,25 +57,49 @@ and needs more memory. Tests and leaderboard replay need neither weights nor a G
 python -m rwkv_decision.download
 ```
 
-This verifies SHA-256 before installing files in `weights/`. Existing verified files are
-reused. To download manually, keep the original filenames:
+This downloads **only the backbone** into `weights/` and verifies its SHA-256.
+If you already have the reference files, use the names below and compare them
+with the [pinned digests](rwkv_decision/files.py).
 
 | File | Purpose | Source |
 | :--- | :--- | :--- |
 | `rwkv7-g1l-1.5b-20261031-ctx34304.pth` | Frozen backbone, 2.8 GiB | [BlinkDL, pinned revision](https://huggingface.co/BlinkDL/rwkv7-g1/resolve/c4a3198d18e5238a66e37974ffd828cfa18a9c62/rwkv7-g1l-1.5b-20261031-ctx34304.pth) |
-| `rwkv7-v2-h1-pi-64k.safetensors` | Complete decision adapter including PI, 27 MiB | [Release v1.0.0](https://github.com/howard-hou/RWKV-Decision/releases/download/v1.0.0/rwkv7-v2-h1-pi-64k.safetensors) |
-| `ds08-init.safetensors` | Training initializer only, 27 MiB | [Release v1.0.0](https://github.com/howard-hou/RWKV-Decision/releases/download/v1.0.0/ds08-init.safetensors) |
+| `rwkv7-v2-h1-pi-64k.safetensors` | Reference decision adapter including PI, 27 MiB | Local only |
+| `ds08-init.safetensors` | Initializer for the reference training run, 27 MiB | Local only |
 
 The 7,084,033-parameter adapter is not a standalone language model. `64k` names the
-training budget, not a 64k-token context window. [File digests](rwkv_decision/files.py)
-are pinned in the package.
+training budget, not a 64k-token context window.
+
+## Train and fine-tune
+
+**Quick start from a fresh checkout.** After downloading the backbone, these commands
+initialize a new adapter, train it on four small synthetic batches and fit the PI head.
+They require no private files. This is a smoke test of the pipeline, not a way to
+reproduce the reported accuracy.
+
+```bash
+python -m rwkv_decision.training.ds08 --device cpu \
+  --data examples/ds08.jsonl --out runs/demo
+python -m rwkv_decision.training.pi --device cpu \
+  --base runs/demo/adapter.safetensors --train examples/pi_train.jsonl \
+  --validation examples/pi_validation.jsonl --out runs/demo/pi.safetensors
+```
+
+To fine-tune an existing adapter, pass `--init` to the DS08 trainer. The
+[training guide](rwkv_decision/training/README.md) covers the 15,535-step reference
+schedule, resuming, and the 1,536/384 PI split. Exact retraining requires the original
+initializer and licensed data mixture, neither of which is distributed here.
 
 ## Make a decision
+
+Use the demo adapter from the quick start or pass a path to your own fitted adapter.
+If you have the reference files in `weights/`, call `DecisionModel.from_pretrained()`
+without arguments to load PI-64k instead.
 
 ```python
 from rwkv_decision import DecisionModel
 
-model = DecisionModel.from_pretrained()  # CUDA, MPS, then CPU; or set device="cpu"
+model = DecisionModel.from_pretrained(adapter="runs/demo/pi.safetensors")
 state = "The parcel was collected in Lisbon, went through Paris and was delivered to Kyoto."
 doc = model.prefill(state)
 cities = ["Kyoto", "Lisbon", "Paris"]
@@ -89,14 +117,17 @@ for i in range(3):
     print(key, options[key], round(answer["confidence"], 4))
 ```
 
+The selected city should stay the same across rotations. The demo may choose the wrong
+city. For comparison, the **reference PI-64k adapter** on MPS produced:
+
 ```text
 A Kyoto 0.9987
 C Kyoto 0.9987
 B Kyoto 0.9987
 ```
 
-The numbers above are from MPS. Other devices can differ slightly. For explicit paths,
-use `DecisionModel.from_pretrained(backbone=..., adapter=..., device="mps")`.
+Automatic device selection tries CUDA, MPS, then CPU. Other devices can differ slightly.
+For explicit paths, use `DecisionModel.from_pretrained(backbone=..., adapter=..., device="cpu")`.
 
 ```python
 answers = model.predict(state, {
@@ -125,7 +156,7 @@ not interchangeable. See [the exact scope of PI](results/README.md#what-pi-cover
 
 ## Reproduce the evaluations
 
-**Rescore the full release without weights.** The numeric records contain no document
+**Rescore the full leaderboard without weights.** The numeric records contain no document
 text, user prompts, case IDs or original Choice labels. This recomputes metrics, not
 forward passes.
 
@@ -134,19 +165,20 @@ python -m rwkv_decision.evaluation replay
 python -m rwkv_decision.evaluation replay --markdown
 ```
 
-**Run live smoke tests** after downloading the two inference files:
+**Run live smoke tests** with the demo adapter:
 
 ```bash
-python -m rwkv_decision.evaluation lite --data examples/decisions.jsonl
-python -m rwkv_decision.evaluation slots --data examples/decisions.jsonl
-python -m rwkv_decision.evaluation order --data examples/decisions.jsonl
-python -m rwkv_decision.evaluation retrieval --data examples/retrieval.jsonl
+python -m rwkv_decision.evaluation lite --data examples/decisions.jsonl --adapter runs/demo/pi.safetensors
+python -m rwkv_decision.evaluation slots --data examples/decisions.jsonl --adapter runs/demo/pi.safetensors
+python -m rwkv_decision.evaluation order --data examples/decisions.jsonl --adapter runs/demo/pi.safetensors
+python -m rwkv_decision.evaluation retrieval --data examples/retrieval.jsonl --adapter runs/demo/pi.safetensors
 ```
 
 **Rebuild two complete public splits** with the `data` extra. The preparation commands
 verify the pinned upstream files. Review dataset terms before downloading. The retrieval
 builder downloads about 689 MB and selects eight passages per query using the published
-[row index](results/records/retrieval_index.jsonl).
+[row index](results/records/retrieval_index.jsonl). The live evaluation commands below
+assume a local reference adapter. Add `--adapter path/to/pi.safetensors` to test your own.
 
 ```bash
 python -m rwkv_decision.evaluation.typed
@@ -159,27 +191,6 @@ Omit `--device mps` for automatic device selection. Add `--limit 4` for a short 
 or `--save runs/scores.jsonl` to write a new scoring file. See the
 [report](results/README.md#live-inputs) for the Lite and held-out position input
 formats and checksums. The mixed-source text for those two splits is not redistributed.
-
-## Train and fine-tune
-
-The following end-to-end smoke run uses the four small synthetic batches, not the
-benchmark data. It updates the shared adapter, fits a new PI head and reloads the result.
-
-```bash
-python -m rwkv_decision.download --training
-python -m rwkv_decision.training.ds08 --device cpu \
-  --data examples/ds08.jsonl --out runs/demo
-python -m rwkv_decision.training.pi --device cpu \
-  --base runs/demo/adapter.safetensors --train examples/pi_train.jsonl \
-  --validation examples/pi_validation.jsonl --out runs/demo/pi.safetensors
-python -m rwkv_decision.evaluation slots --device cpu \
-  --adapter runs/demo/pi.safetensors --data examples/decisions.jsonl
-```
-
-For the full recipe, use the [DS08 and PI training guide](rwkv_decision/training/README.md).
-It covers the 15,535-step schedule, resumable training, the 1,536/384 PI split, and
-how to refit only the PI head from the release. Exact retraining requires the original
-licensed examples; the raw mixed training corpus is not part of the release.
 
 ## License
 
